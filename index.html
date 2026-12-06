@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>끝말잇기 기차</title>
+<script>
+/* 안드로이드에서 크롬이 아니면(카톡·네이버·밴드 등 앱 안 브라우저, 삼성 인터넷) 처음 한 번 크롬으로 다시 연다. 마이크·소리가 크롬에서 잘 됨 */
+(function(){try{var ua=navigator.userAgent;if(!/Android/i.test(ua))return;
+var notChrome=!/Chrome\//.test(ua)||/KAKAOTALK|NAVER|DaumApps|SamsungBrowser|Line\/|Instagram|FBAN|FBAV|FB_IAB|Whale|EdgA|OPR\/|Firefox|; wv\)|everytimeApp|BAND\//i.test(ua);
+if(!notChrome)return;var it='intent://'+location.host+location.pathname+location.search+'#Intent;scheme=https;package=com.android.chrome;end';
+window.KK_CHROME=it;var tried=false;try{tried=sessionStorage.getItem('kkToChrome')=='1';sessionStorage.setItem('kkToChrome','1')}catch(e){}
+if(!tried)setTimeout(function(){location.href=it},300);
+document.addEventListener('DOMContentLoaded',function(){var b=document.createElement('a');b.href=it;b.textContent='크롬으로 열기 (마이크·소리가 더 잘 돼요)';
+b.style.cssText='display:block;margin:6px auto;max-width:600px;text-align:center;background:#ffd43b;color:#222;padding:10px;border-radius:12px;font-size:18px;text-decoration:none';document.body.prepend(b)})}catch(e){}})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -196,7 +206,7 @@ h1{white-space:nowrap;font-size:clamp(24px,6.5vw,44px);line-height:1.05;margin:0
 </div>
 <div class="pr">
 <div class="seg wtabs" id="wSeg"><button data-v="type">글자로 쓰기</button><button data-v="hand">손으로 쓰기</button></div>
-<div id="wType"><input id="dInp" lang="ko" autocomplete="off" placeholder="여기에 써요" aria-label="받아쓰기 답"><p class="note">태블릿 키보드의 손글씨 입력으로 써도 돼요.</p></div>
+<div id="wType"><input id="dInp" lang="ko" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="여기에 써요" aria-label="받아쓰기 답"><p class="note">키보드로 한 글자씩 써요. 말로 넣기(마이크)·붙여넣기는 안 돼요. 손으로 쓰려면 [손으로 쓰기]를 눌러요.</p></div>
 <div id="wHand" hidden><canvas id="pad" aria-label="손글씨 칸"></canvas><div class="row"><button class="btn" id="padClr" type="button">지우기</button><button class="btn" id="padUndo" type="button">한 획 지우기</button></div></div>
 <div class="row" style="margin-top:12px"><button class="btn go" id="dCheck" type="button" style="flex:1">확인</button><button class="btn go" id="dNext" type="button" style="flex:1" hidden>다음</button></div>
 <div class="ask" id="dSelf" hidden><span>정답이랑 똑같이 썼어?</span><button class="btn go" id="dYes" type="button">맞았어요</button><button class="btn" id="dNo2" type="button">틀렸어요</button></div>
@@ -424,7 +434,7 @@ function dSpeak(slow){const t=dq[di];if(!t)return;if(opt.snd!='1'){dMsg('소리�
  try{speechSynthesis.cancel();const isEn=EN();const u=new SpeechSynthesisUtterance(t);u.lang=isEn?'en-US':'ko-KR';const vv=isEn?enVoice:koVoice;if(vv)u.voice=vv;u.rate=slow?.55:.8;speechSynthesis.speak(u)}catch(e){}}
 function dMsg(t,k){const m=$('dMsg');m.className='msg '+(k||'info');m.textContent=t}
 function dShow(){dDone=false;$('dNo').textContent=`${Math.min(di+1,dq.length)} / ${dq.length}`;$('dScore').textContent=`맞힌 것 ${dOk}`;
- $('dRes').hidden=true;$('dSelf').hidden=true;$('dNext').hidden=true;$('dCheck').hidden=false;$('dInp').value='';$('dInp').lang=EN()?'en':'ko';padClear();
+ $('dRes').hidden=true;$('dSelf').hidden=true;$('dNext').hidden=true;$('dCheck').hidden=false;$('dInp').value='';dPrev='';dKey=0;$('dInp').lang=EN()?'en':'ko';padClear();
  dMsg(EN()?'영어 낱말을 잘 듣고 써 봐!':'잘 듣고 써 봐!');setTimeout(()=>dSpeak(),400)}
 function lcsMark(ans,got){const a=[...ans.replace(/ /g,'')],b=[...got.replace(/ /g,'')];const n=a.length,m=b.length;const L=[...Array(n+1)].map(()=>Array(m+1).fill(0));
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]==b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
@@ -458,7 +468,14 @@ $('padClr').onclick=padClear;$('padUndo').onclick=()=>{strokes.pop();padDraw()};
 $('dSay').onclick=()=>{unlock();dSpeak()};$('dSlow').onclick=()=>{unlock();dSpeak(true)};
 $('dSkip').onclick=()=>{if(!dDone){const r=$('dRes');r.hidden=false;r.innerHTML=`<small>정답</small>${esc(dq[di]||'')}`}dNext()};
 $('dCheck').onclick=dCheck;$('dNext').onclick=dNext;$('dYes').onclick=()=>dRight();$('dNo2').onclick=()=>dWrong();
-$('dInp').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();dDone?dNext():dCheck()}});
+$('dInp').addEventListener('keydown',e=>{dKey++;if(e.key=='Enter'){e.preventDefault();dDone?dNext():dCheck()}});
+/* 받아쓰기는 직접 써야 함: 키보드 마이크(음성 입력)·붙여넣기·한 번에 여러 글자 넣기 막기 */
+var dKey=0,dPrev='';
+function dNoVoice(){dMsg('말로 넣으면 안 돼요! 키보드로 한 글자씩 써 봐.','oops')}
+$('dInp').addEventListener('beforeinput',e=>{const t=e.inputType||'';if(/^insertFrom(Dictation|Paste|Drop|Yank)$|^insertReplacementText$/.test(t)){e.preventDefault();dNoVoice()}});
+['paste','drop'].forEach(k=>$('dInp').addEventListener(k,e=>{e.preventDefault();dNoVoice()}));
+$('dInp').addEventListener('input',e=>{const el=$('dInp'),v=el.value,add=[...v.replace(/\s/g,'')].length-[...dPrev.replace(/\s/g,'')].length;
+ if(add>=2||(add>=1&&!dKey)){el.value=dPrev;dKey=0;dNoVoice();return}if(add>=1)dKey=0;dPrev=v});
 function wmodeUi(){$('wType').hidden=opt.wmode!='type';$('wHand').hidden=opt.wmode!='hand';if(opt.wmode=='hand')setTimeout(padFit,30)}
 function gameUi(){const d=opt.game=='dict',m=MATH();$('dict').hidden=!d;$('play').hidden=d;$('scene').hidden=d;$('wordL').hidden=m;$('wordR').hidden=m;$('mathL').hidden=!m;$('mathR').hidden=!m;
  const t=d?'받아쓰기':m?'산수 기차':'끝말잇기 기차';$('ttl').textContent=t;document.title=t;$('ovLang').hidden=m;$('ovOps').hidden=!m;badge();opsPaint()}
