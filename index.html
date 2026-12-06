@@ -196,7 +196,7 @@ h1{white-space:nowrap;font-size:clamp(24px,6.5vw,44px);line-height:1.05;margin:0
 </div>
 <div class="pr">
 <div class="seg wtabs" id="wSeg"><button data-v="type">글자로 쓰기</button><button data-v="hand">손으로 쓰기</button></div>
-<div id="wType"><input id="dInp" lang="ko" autocomplete="off" placeholder="여기에 써요" aria-label="받아쓰기 답"><p class="note">태블릿 키보드의 손글씨 입력으로 써도 돼요.</p></div>
+<div id="wType"><input id="dInp" lang="ko" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="여기에 써요" aria-label="받아쓰기 답"><p class="note">한 글자씩 손가락으로 써요. 키보드 마이크(말로 쓰기)·추천 낱말·붙여넣기는 받아쓰기에서 안 돼요. 손글씨로 쓰고 싶으면 [손으로 쓰기]를 눌러요.</p></div>
 <div id="wHand" hidden><canvas id="pad" aria-label="손글씨 칸"></canvas><div class="row"><button class="btn" id="padClr" type="button">지우기</button><button class="btn" id="padUndo" type="button">한 획 지우기</button></div></div>
 <div class="row" style="margin-top:12px"><button class="btn go" id="dCheck" type="button" style="flex:1">확인</button><button class="btn go" id="dNext" type="button" style="flex:1" hidden>다음</button></div>
 <div class="ask" id="dSelf" hidden><span>정답이랑 똑같이 썼어?</span><button class="btn go" id="dYes" type="button">맞았어요</button><button class="btn" id="dNo2" type="button">틀렸어요</button></div>
@@ -424,7 +424,7 @@ function dSpeak(slow){const t=dq[di];if(!t)return;if(opt.snd!='1'){dMsg('소리�
  try{speechSynthesis.cancel();const isEn=EN();const u=new SpeechSynthesisUtterance(t);u.lang=isEn?'en-US':'ko-KR';const vv=isEn?enVoice:koVoice;if(vv)u.voice=vv;u.rate=slow?.55:.8;speechSynthesis.speak(u)}catch(e){}}
 function dMsg(t,k){const m=$('dMsg');m.className='msg '+(k||'info');m.textContent=t}
 function dShow(){dDone=false;$('dNo').textContent=`${Math.min(di+1,dq.length)} / ${dq.length}`;$('dScore').textContent=`맞힌 것 ${dOk}`;
- $('dRes').hidden=true;$('dSelf').hidden=true;$('dNext').hidden=true;$('dCheck').hidden=false;$('dInp').value='';$('dInp').lang=EN()?'en':'ko';padClear();
+ $('dRes').hidden=true;$('dSelf').hidden=true;$('dNext').hidden=true;$('dCheck').hidden=false;$('dInp').value='';dPrev='';$('dInp').lang=EN()?'en':'ko';padClear();
  dMsg(EN()?'영어 낱말을 잘 듣고 써 봐!':'잘 듣고 써 봐!');setTimeout(()=>dSpeak(),400)}
 function lcsMark(ans,got){const a=[...ans.replace(/ /g,'')],b=[...got.replace(/ /g,'')];const n=a.length,m=b.length;const L=[...Array(n+1)].map(()=>Array(m+1).fill(0));
  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=a[i]==b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
@@ -458,6 +458,11 @@ $('padClr').onclick=padClear;$('padUndo').onclick=()=>{strokes.pop();padDraw()};
 $('dSay').onclick=()=>{unlock();dSpeak()};$('dSlow').onclick=()=>{unlock();dSpeak(true)};
 $('dSkip').onclick=()=>{if(!dDone){const r=$('dRes');r.hidden=false;r.innerHTML=`<small>정답</small>${esc(dq[di]||'')}`}dNext()};
 $('dCheck').onclick=dCheck;$('dNext').onclick=dNext;$('dYes').onclick=()=>dRight();$('dNo2').onclick=()=>dWrong();
+/* 받아쓰기는 말로 넣기(키보드 음성 입력)·추천 낱말·붙여넣기를 막음: 한 번에 두 글자 넘게 들어오면 되돌림 */
+let dPrev='';const dLen=s=>s.replace(/s/g,'').length;
+$('dInp').addEventListener('beforeinput',e=>{const it=e.inputType||'';if(/^insertFrom(Paste|Drop|Yank)|^insertReplacementText/.test(it)||(it=='insertText'&&dLen(e.data||'')>=2)){e.preventDefault();dVoiceNo()}});
+$('dInp').addEventListener('input',()=>{const el=$('dInp');if(dLen(el.value)-dLen(dPrev)>=2){el.value=dPrev;el.blur();setTimeout(()=>el.focus(),50);dVoiceNo();return}dPrev=el.value});
+function dVoiceNo(){if(!dDone)dMsg('받아쓰기는 말로 넣거나 붙여 넣으면 안 돼요. 한 글자씩 직접 써 봐!','oops')}
 $('dInp').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();dDone?dNext():dCheck()}});
 function wmodeUi(){$('wType').hidden=opt.wmode!='type';$('wHand').hidden=opt.wmode!='hand';if(opt.wmode=='hand')setTimeout(padFit,30)}
 function gameUi(){const d=opt.game=='dict',m=MATH();$('dict').hidden=!d;$('play').hidden=d;$('scene').hidden=d;$('wordL').hidden=m;$('wordR').hidden=m;$('mathL').hidden=!m;$('mathR').hidden=!m;
