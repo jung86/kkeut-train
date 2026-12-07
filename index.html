@@ -32,7 +32,7 @@ b.style.cssText='display:block;margin:6px auto;max-width:600px;text-align:center
 :root{color-scheme:light dark;--sky:light-dark(#8fd3ff,#16234a);--sky2:light-dark(#d8f1ff,#24376b);--hill:light-dark(#8bd16a,#2f5a3a);--ink:light-dark(#1b2440,#f4f6ff);--card:light-dark(#ffffff,#1d2a55);--soft:light-dark(#5b6688,#b8c2e6);--red:#ff5a4e;--yel:#ffcf33;--blu:#3d8bff;--line:light-dark(#dfe7f5,#33447a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:linear-gradient(var(--sky),var(--sky2) 60%);color:var(--ink);font:18px/1.45 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;word-break:keep-all;background:linear-gradient(var(--sky),var(--sky2) 60%);color:var(--ink);font:18px/1.45 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;min-height:100vh}
 button,input{font:inherit;color:inherit}
 .wrap{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 40px}
 header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -84,11 +84,12 @@ h1{white-space:nowrap;font-size:clamp(24px,6.5vw,44px);line-height:1.05;margin:0
 @keyframes pulse{50%{box-shadow:0 0 0 14px rgba(255,90,78,.28)}}
 .msg{min-height:56px;margin:0 0 12px;font-size:22px;text-align:center;border-radius:16px;padding:12px}
 .msg.good{background:light-dark(#fff4c4,#4a4220)}.msg.oops{background:light-dark(#ffe2df,#4d2430)}.msg.info{background:light-dark(#e4f1ff,#22346a)}
-.ask{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.ask{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap}.ask>*{flex:none}#dSelf>span{flex-basis:100%;text-align:center}.ask .btn{min-width:120px}
 .burst{position:fixed;pointer-events:none;font-size:40px;color:var(--yel);animation:fly 1s forwards;text-shadow:0 2px 0 #c99a00}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
 .win{position:fixed;inset:0;display:none;place-items:center;background:rgba(10,20,50,.55);padding:20px;z-index:5}
 .win.show{display:grid}
+#startOv>div{position:relative}.xbtn{position:absolute;top:10px;right:10px;width:48px;height:48px;border-radius:50%;border:0;background:var(--line);font-size:24px;cursor:pointer}
 .win>div{background:var(--card);border-radius:28px;padding:28px 24px;text-align:center;max-width:420px;width:100%}
 .win h2{font-size:40px;margin:0 0 8px;font-weight:400}
 .opts{margin-top:18px;background:var(--card);border-radius:20px;padding:6px 18px;box-shadow:0 4px 0 var(--line)}
@@ -100,6 +101,7 @@ h1{white-space:nowrap;font-size:clamp(24px,6.5vw,44px);line-height:1.05;margin:0
 .note{font-size:14px;color:var(--soft);margin:8px 0}
 @media(max-width:480px){header{gap:6px}h1{flex-basis:100%}header .btn{min-height:44px;padding:6px 10px;font-size:16px}.stars{font-size:19px;padding:4px 12px 4px 6px}.row{flex-wrap:wrap}.go{flex:1}#inp{flex-basis:100%}.next p{font-size:19px}}
 #form[hidden]{display:none}
+[hidden]{display:none!important}
 .wr[hidden],.dict[hidden],.scene[hidden],.play[hidden]{display:none!important}
 .games button{font-size:18px}
 .dtop{display:flex;justify-content:space-between;font-size:20px;color:var(--soft);margin-bottom:10px}
@@ -169,6 +171,23 @@ h1{min-width:max-content}.games{flex-wrap:wrap}.games button{white-space:nowrap}
 .wstrip button.cur{outline:3px solid var(--red);outline-offset:2px}
 .wstrip button::after{content:"";position:absolute;left:7px;right:7px;bottom:-7px;height:9px;background:radial-gradient(circle,#2a2f3f 4px,transparent 5px) 0 0/15px 9px repeat-x}
 @media(prefers-reduced-motion:reduce){.car.new,.bigmic.on,.burst{animation:none}.burst{display:none}}
+/* ===== 메뉴(처음 화면) 정리: 왼쪽 정렬 소제목 + 같은 크기 버튼 칸 ===== */
+#startOv>div{text-align:left;max-width:440px;padding:20px 18px 16px;max-height:calc(100dvh - 24px);overflow:auto}
+#startOv h2{font-size:30px;text-align:center;margin:2px 44px 12px}
+#startOv .who{background:light-dark(#eef5ff,#24376b);border-radius:18px;padding:10px 12px;justify-content:flex-start;align-items:center;margin:0}
+#startOv .who span{font-size:20px}
+#startOv .who .btn{box-shadow:none;background:var(--card);min-height:38px}
+#startOv p:not(.note){font-size:16px;color:var(--soft);margin:16px 2px 8px!important;text-align:left}
+#startOv .seg{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:0!important}
+#startOv .seg button{min-height:54px;font-size:19px;border-radius:16px;width:100%;padding:4px 6px;background:var(--card)}
+#startOv .seg button[aria-pressed=true]{background:var(--blu);color:#fff}
+#startOv #langSeg2{grid-template-columns:repeat(2,1fr)}
+#startOv .linkb{display:block;margin:6px auto 0}
+#startBtn{display:block;width:100%;margin-top:20px;font-size:28px!important;padding:12px!important}
+#startOv .who:last-of-type{background:none;justify-content:center;padding:0;margin-top:12px}
+#startOv #rankBtn{box-shadow:none;border:2px solid var(--line)}
+#startOv .note{text-align:center;font-size:13px}
+.xbtn{top:12px;right:12px;width:44px;height:44px;font-size:20px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -178,7 +197,7 @@ h1{min-width:max-content}.games{flex-wrap:wrap}.games button{white-space:nowrap}
 <h1 id="ttl">끝말잇기 기차</h1>
 <div class="stars" title="모은 별"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z" fill="#ffcf33" stroke="#c99a00" stroke-width="1.2"/></svg><span id="star">0</span></div>
 <button class="btn" id="homeBtn" type="button" aria-label="처음 화면으로">🏠 처음</button>
-<button class="btn" id="gradeBadge" type="button" aria-label="메뉴"></button>
+<button class="btn" id="gradeBadge" hidden type="button" aria-label="메뉴"></button>
 <button class="btn" id="newBtn">새 게임</button>
 </header>
 
@@ -296,12 +315,12 @@ h1{min-width:max-content}.games{flex-wrap:wrap}.games button{white-space:nowrap}
 </div></div>
 <div class="win" id="loginOv"><div>
 <h2 style="font-size:34px">끝말잇기 기차</h2>
-<p class="pwnote">📢 비밀번호는 <b>0000</b>이에요.<br>아이디를 쓰고 비밀번호 0000을 넣어 주세요.</p>
+<p class="pwnote">📢 비밀번호는 <b>0000</b>이에요.</p>
 <label for="lgId">아이디</label><input id="lgId" maxlength="10" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영어·숫자·한글 2~10글자">
 <label for="lgPw">비밀번호</label><input id="lgPw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" placeholder="0000">
 <p class="msg oops" id="lgMsg" style="min-height:0;font-size:18px;padding:8px" hidden></p>
 <button class="btn go" type="button" id="lgGo" style="width:100%;font-size:26px">들어가기</button>
-<p class="note">같은 아이디로 들어오면 다른 폰·태블릿에서도 이름·나이·별이 이어져요. 아이디는 랭킹에 닉네임으로 보이니 진짜 이름 말고 별명을 써 주세요. 아이가 여럿이면 아이마다 다른 아이디로 들어와요.</p>
+<p class="note">같은 아이디로 들어오면 다른 폰에서도 별과 기록이 이어져요. 아이디는 랭킹에 보이니 별명으로 써 주세요.</p>
 </div></div>
 <div class="win" id="ageOv"><div>
 <h2 style="font-size:32px" id="agT">몇 살이에요?</h2>
@@ -313,7 +332,7 @@ h1{min-width:max-content}.games{flex-wrap:wrap}.games button{white-space:nowrap}
 <p class="note" id="agNote"></p>
 <button class="btn go" type="button" id="agGo" style="width:100%;font-size:26px">시작하기</button>
 </div></div>
-<div class="win show" id="startOv"><div><h2>끝말잇기 기차</h2><div class="who" id="who" hidden><span id="whoT"></span><button class="btn" type="button" id="whoAge">나이 바꾸기</button><button class="btn" type="button" id="whoOut">다른 아이로 들어가기</button></div><p style="margin:14px 0 6px">무슨 놀이 할까?</p><div class="seg games" id="gameSeg2" style="justify-content:center"><button data-v="chain" data-k="elem">끝말잇기</button><button data-v="dict" data-k="elem">받아쓰기</button><button data-v="math" data-k="elem">산수</button><button data-v="write" data-k="pre">글자 쓰기</button><button data-v="adult" data-k="adult">성인</button></div><button class="linkb" type="button" id="moreG" hidden>다른 놀이도 보기</button><div id="ovLang"><p style="margin:14px 0 6px">어떤 말로 할까?</p><div class="seg langs" id="langSeg2" style="justify-content:center"><button data-v="ko">한국어</button><button data-v="en">영어</button></div></div><div id="ovGrade"><p style="margin:14px 0 6px">몇 학년이야?</p><div class="seg grades" id="gradeSeg2" style="justify-content:center;margin-bottom:16px"><button data-v="1">1학년</button><button data-v="2">2학년</button><button data-v="3">3학년</button><button data-v="4">4학년</button><button data-v="5">5학년</button><button data-v="6">6학년</button></div></div><div id="ovSet" hidden><p style="margin:14px 0 6px">무엇을 써 볼까? (4~6세)</p><div class="seg wsets" id="wsSeg2" style="margin-bottom:16px"><button data-v="ko">ㄱㄴㄷ</button><button data-v="AB">ABC</button><button data-v="ab">abc</button><button data-v="num">123</button><button data-v="kw">한글 단어</button><button data-v="ew">영어 단어</button></div></div><div id="ovOps" hidden><p style="margin:0 0 6px">어떤 계산을 할까?</p><div class="seg grades opsSeg" id="opsSeg2" style="justify-content:center;margin-bottom:16px"><button data-v="+">덧셈</button><button data-v="-">뺄셈</button><button data-v="x">곱셈</button><button data-v="/">나눗셈</button><button data-v="m">혼합</button></div></div><button class="btn go" id="startBtn" style="font-size:30px;padding:12px 40px">시작!</button><div class="who" style="margin-top:14px"><button class="btn" id="rankBtn" type="button">🏆 랭킹</button></div><p class="note">소리가 안 들리면 폰 소리를 키우고, 아이폰은 옆면 무음 스위치를 꺼 주세요.</p></div></div>
+<div class="win show" id="startOv"><div><button class="xbtn" id="ovX" type="button" aria-label="닫고 하던 놀이 계속하기" hidden>✕</button><h2>끝말잇기 기차</h2><div class="who" id="who" hidden><span id="whoT"></span><button class="btn" type="button" id="whoAge">나이 바꾸기</button><button class="btn" type="button" id="whoOut">다른 아이로 들어가기</button></div><p style="margin:14px 0 6px">무슨 놀이 할까?</p><div class="seg games" id="gameSeg2" style="justify-content:center"><button data-v="chain" data-k="elem">끝말잇기</button><button data-v="dict" data-k="elem">받아쓰기</button><button data-v="math" data-k="elem">산수</button><button data-v="write" data-k="pre">글자 쓰기</button><button data-v="adult" data-k="adult">성인</button></div><button class="linkb" type="button" id="moreG" hidden>다른 놀이도 보기</button><div id="ovLang"><p style="margin:14px 0 6px">어떤 말로 할까?</p><div class="seg langs" id="langSeg2" style="justify-content:center"><button data-v="ko">한국어</button><button data-v="en">영어</button></div></div><div id="ovGrade"><p style="margin:14px 0 6px">몇 학년이야?</p><div class="seg grades" id="gradeSeg2" style="justify-content:center;margin-bottom:16px"><button data-v="1">1학년</button><button data-v="2">2학년</button><button data-v="3">3학년</button><button data-v="4">4학년</button><button data-v="5">5학년</button><button data-v="6">6학년</button></div></div><div id="ovSet" hidden><p style="margin:14px 0 6px">무엇을 써 볼까? (4~6세)</p><div class="seg wsets" id="wsSeg2" style="margin-bottom:16px"><button data-v="ko">ㄱㄴㄷ</button><button data-v="AB">ABC</button><button data-v="ab">abc</button><button data-v="num">123</button><button data-v="kw">한글 단어</button><button data-v="ew">영어 단어</button></div></div><div id="ovOps" hidden><p style="margin:0 0 6px">어떤 계산을 할까?</p><div class="seg grades opsSeg" id="opsSeg2" style="justify-content:center;margin-bottom:16px"><button data-v="+">덧셈</button><button data-v="-">뺄셈</button><button data-v="x">곱셈</button><button data-v="/">나눗셈</button><button data-v="m">혼합</button></div></div><button class="btn go" id="startBtn" style="font-size:30px;padding:12px 40px">시작!</button><div class="who" style="margin-top:14px"><button class="btn" id="rankBtn" type="button">🏆 랭킹</button></div><p class="note">소리가 안 들리면 폰 소리를 키우고, 아이폰은 옆면 무음 스위치를 꺼 주세요.</p></div></div>
 
 <script>
 {
@@ -1005,9 +1024,10 @@ async function syncPull(){if(!KKU)return;let me=myTok(KKU);
   if(ch){if(JSON.stringify(prof())!==before&&!sessionStorage.getItem('kkSyncR')){sessionStorage.setItem('kkSyncR','1');location.reload();return}
    stars=LS.get(UK(KKU,'stars'),0)||0;$('star').textContent=stars;best=LS.get(UK(KKU,'best'),0)||0;$('bestN').textContent=best}
   sessionStorage.removeItem('kkSyncR');syncPush(true)}catch(e){}}
-$('gradeBadge').onclick=()=>$('startOv').classList.add('show');
-$('homeBtn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}if(rec){try{rec.abort()}catch(e){}}try{clearTimeout(wDemoT);wDemoStop()}catch(e){}$('startOv').classList.add('show');scrollTo(0,0)};
-$('startBtn').onclick=()=>{unlock();tone([[523,.12],[784,.2]]);$('startOv').classList.remove('show');startGame()};
+let gOn=false,ovSnap='';const goHome=()=>{try{speechSynthesis.cancel()}catch(e){}if(rec){try{rec.abort()}catch(e){}}try{clearTimeout(wDemoT);wDemoStop()}catch(e){}$('ovX').hidden=!gOn;ovSnap=JSON.stringify(opt);$('startOv').classList.add('show');scrollTo(0,0)};
+$('gradeBadge').onclick=goHome;$('ovX').onclick=()=>{$('startOv').classList.remove('show');if(JSON.stringify(opt)!=ovSnap)startGame()};
+$('homeBtn').onclick=goHome;
+$('startBtn').onclick=()=>{unlock();tone([[523,.12],[784,.2]]);$('startOv').classList.remove('show');gOn=true;startGame()};
 $('newBtn').onclick=()=>{unlock();startGame()};$('winBtn').onclick=()=>{unlock();startGame()};
 }
 </script>
