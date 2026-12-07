@@ -4,5 +4,6 @@
 
 - 주소: https://jung86.github.io/kkeut-train/
 - 한 파일: `index.html` (GitHub Pages)
+- 끝말잇기 사전: `dict/` (사전에 있는 낱말만 인정)
 - 랭킹 서버: `worker/` (Cloudflare Worker + D1). 설치는 `worker/README.md`.
 - 예전 주소 jung86.github.io/panotrio/kkeut/ 는 여기로 자동 이동해요.
