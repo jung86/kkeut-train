@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>끝말잇기 기차</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="끝말잇기">
+<meta name="theme-color" content="#7fd3ff">
 <script>
 /* 안드로이드에서 크롬이 아니면(카톡·네이버·밴드 등 앱 안 브라우저, 삼성 인터넷) 처음 한 번 크롬으로 다시 연다. 마이크·소리가 크롬에서 잘 됨 */
 (function(){try{var ua=navigator.userAgent;if(!/Android/i.test(ua))return;
@@ -328,12 +334,16 @@ function cpuTurn(c){busy=true;$('say').innerHTML='<span>컴퓨터가 생각하�
  add(w,'cpu');$('say').innerHTML=`컴퓨터: <b>${w}</b> <button class="btn" type="button" id="sayBtn">다시 듣기</button>`;$('sayBtn').onclick=()=>speak(w);speak(w,()=>autoListen());
  const last=w[w.length-1];setNeed(last);$('inp').value='';if(c&&!EN()&&!cands(last,WORDS).length)msg(`컴퓨터의 한방 단어! "${last}"(으)로 시작하는 낱말을 찾을 수 있을까?`,'oops')},900)}
 
-function cpuLost(c){fanfare();setStars(stars+3);burst();msg(`와! 컴퓨터가 "${EN()?c.toUpperCase():c}"(으)로 시작하는 낱말을 못 찾았어. 네가 이겼어! 별 3개! 컴퓨터가 새 낱말로 계속할게.`,'good');speak('와! 네가 이겼어! 새 낱말로 계속하자!',()=>{setTimeout(()=>cpuTurn(null),400)})}
+function cpuLost(c){fanfare();setStars(stars+starN());burst();wCnt=0;msg(`와! 컴퓨터가 "${EN()?c.toUpperCase():c}"(으)로 시작하는 낱말을 못 찾았어. 네가 이겼어! 별 ${starN()}개! 컴퓨터가 새 낱말로 계속할게.`,'good');speak('와! 네가 이겼어! 새 낱말로 계속하자!',()=>{setTimeout(()=>cpuTurn(null),400)})}
 function win(){fanfare();setStars(stars+5);$('winT').textContent='이겼다!';$('winP').textContent=`컴퓨터가 "${need}"(으)로 시작하는 낱말을 못 찾았어요. 별 5개 더! 기차가 ${chain.length}칸이에요.`;$('win').classList.add('show');speak('와! 이겼다! 정말 대단해!')}
 
+var wCnt=0;const starN=()=>EN()?2:1;
+/* 산수 별: 한 판 끝나면 70% 넘게 맞히면 1개, 그 아래는 반 개 */
+const M_STAR_CUT=.7;
 const PRAISE=['잘했어!','최고야!','멋져!','와, 대단해!','똑똑하다!','정답!'];
-function accept(w){add(w,'me');wPend++;if(wPend>=10)wFlush();setStars(stars+1);burst();yay();const p=PRAISE[Math.floor(Math.random()*PRAISE.length)];msg(`${p} "${w}" 별 하나!`,'good');speak(p);
- if(stars%10==0)setTimeout(()=>{msg(`별 ${stars}개 모았어! 정말 잘한다!`,'good')},1200);
+function accept(w){add(w,'me');wPend++;if(wPend>=10)wFlush();yay();const p=PRAISE[Math.floor(Math.random()*PRAISE.length)];wCnt++;
+ /* 별은 한 사이클(낱말 10개 잇기 또는 컴퓨터가 못 이음)마다 1개, 영어는 2개 */
+ if(wCnt>=10){wCnt=0;setStars(stars+starN());burst();msg(`${p} "${w}" 낱말 10개를 이었어! 별 ${starN()}개!`,'good')}else msg(`${p} "${w}" (${wCnt}/10)`,'good');speak(p);
  cpuTurn(w[w.length-1])}
 
 const TAILS=['이에요','예요','이요','입니다','이야','야','요','다'];
@@ -453,7 +463,7 @@ function lcsMark(ans,got){const a=[...ans.replace(/ /g,'')],b=[...got.replace(/ 
  const okA=new Set(),okB=new Set();let i=0,j=0;while(i<n&&j<m){if(a[i]==b[j]){okA.add(i);okB.add(j);i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}return{okA,okB}}
 const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function markStr(str,ok,cls){let k=0,o='';for(const ch of str){if(ch==' '){o+=' ';continue}o+=ok.has(k)?esc(ch):`<span class="${cls}">${esc(ch)}</span>`;k++}return o}
-function dRight(note){dOk++;setStars(stars+1);burst();yay();const p=PRAISE[Math.floor(Math.random()*PRAISE.length)];dMsg(p+(note?' '+note:'')+' 별 하나!','good');speak(p);dAfter()}
+function dRight(note){dOk++;yay();const p=PRAISE[Math.floor(Math.random()*PRAISE.length)];dMsg(p+(note?' '+note:''),'good');speak(p);dAfter()}
 function dWrong(){oops();dMsg('아깝다! 빨간 글자를 잘 봐 둬.','oops');dAfter()}
 function dAfter(){dDone=true;$('dScore').textContent=`맞힌 것 ${dOk}`;$('dCheck').hidden=true;$('dNext').hidden=false;$('dSelf').hidden=true}
 function dCheck(){if(dDone)return;const ans=dq[di];
@@ -464,7 +474,7 @@ function dCheck(){if(dDone)return;const ans=dq[di];
  if(got==a){r.innerHTML=`<small>정답</small>${esc(ans)}`;dRight();return}
  if(got.replace(/ /g,'')==a.replace(/ /g,'')){r.innerHTML=`<small>정답 (띄어쓰기 확인)</small>${esc(ans)}<small>내가 쓴 것: ${esc(got)}</small>`;dRight(+opt.grade>=3?'띄어쓰기만 다시 봐 줘.':'');return}
  const {okA,okB}=lcsMark(a,got);r.innerHTML=`<small>정답</small>${markStr(a,okA,'miss')}<small>내가 쓴 것</small>${markStr(got,okB,'bad')}`;dWrong()}
-function dNext(){di++;if(di>=dq.length){fanfare();const t=`${dq.length}개 중에 ${dOk}개 맞혔어!`;dMsg(t+(dOk>=8?' 정말 잘했어!':' 다음엔 더 잘할 수 있어!'),'good');speak(t);$('dRes').hidden=true;$('dNext').hidden=false;$('dNext').textContent='한 번 더';$('dNext').onclick=()=>{$('dNext').textContent='다음';$('dNext').onclick=dNext;dStart()};return}dShow()}
+function dNext(){di++;if(di>=dq.length){fanfare();setStars(stars+starN());burst();const t=`${dq.length}개 중에 ${dOk}개 맞혔어!`;dMsg(t+(dOk>=8?' 정말 잘했어!':' 다음엔 더 잘할 수 있어!')+` 별 ${starN()}개!`,'good');speak(t);$('dRes').hidden=true;$('dNext').hidden=false;$('dNext').textContent='한 번 더';$('dNext').onclick=()=>{$('dNext').textContent='다음';$('dNext').onclick=dNext;dStart()};return}dShow()}
 /* 손글씨 칸 */
 const pad=$('pad');let pctx=null,drawing=null;
 function padFit(){const r=pad.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;pad.width=r.width*d;pad.height=r.height*d;pctx=pad.getContext('2d');pctx.scale(d,d);padDraw()}
@@ -493,7 +503,7 @@ function gameUi(){const d=opt.game=='dict',m=MATH();$('dict').hidden=!d;$('play'
  const t=d?'받아쓰기':m?'산수 기차':ADULT()?'성인 끝말잇기':'끝말잇기 기차';$('ttl').textContent=t;document.title=t;$('ovLang').hidden=m||ADULT();$('ovGrade').hidden=ADULT();$('ovOps').hidden=!m;badge();opsPaint()}
 function startGame(){gameUi();wFlush();if(opt.game=='dict'){try{speechSynthesis.cancel()}catch(e){}if(rec){try{rec.abort()}catch(e){}}dStart()}else if(MATH()){if(rec){try{rec.abort()}catch(e){}}mathNew()}else newGame()}
 
-function newGame(){used=new Set();chain=[];need=null;pending=null;$('win').classList.remove('show');drawTrain();$('say').innerHTML='';$('inp').value='';
+function newGame(){used=new Set();chain=[];wCnt=0;need=null;pending=null;$('win').classList.remove('show');drawTrain();$('say').innerHTML='';$('inp').value='';
  if(opt.first=='cpu'||ADULT()){msg(ADULT()?'성인 끝말잇기! 컴퓨터가 먼저 시작해요. 한방 단어 조심하세요.':'컴퓨터가 먼저 말해요. 마지막 글자로 시작하는 낱말을 이어 봐!');setNeed('?');need=null;$('nextTxt').textContent='컴퓨터 차례';$('altTxt').textContent='';cpuTurn(null)}
  else{need=null;$('ball').textContent='!';$('nextTxt').textContent='아무 낱말이나 먼저 말해 봐!';$('altTxt').textContent='';msg('네가 먼저! 좋아하는 낱말을 써 봐.')}}
 
@@ -587,14 +597,14 @@ const same2=(a,b)=>a!==''&&parseFloat(a)===parseFloat(b)&&/^\d*\.?\d+$|^\d+\.?$/
 function ansTxt(p){return p.f?`몫 ${p.ans[0]}, 나머지 ${p.ans[1]}`:p.ans[0]}
 function mCar(ok){const p=mCur;chain.push({w:`${p.q.replace(/ /g,'')}=${p.f?p.ans[0]+'…'+p.ans[1]:p.ans[0]}`,who:ok?'me':'cpu',s:ok?`${mi+1}번`:'도움 받음'});drawTrain()}
 function mCheck(){const p=mCur;
- if(p.ans.every((a,i)=>same2(mIn[i],a))){mBusy=true;mOk++;mCar(true);setStars(stars+1);burst();yay();const w=PRAISE[Math.floor(Math.random()*PRAISE.length)];msg(`${w} ${ansTxt(p)} 맞아! 별 하나!`,'good');speak(w);setTimeout(mNext,1300);return}
+ if(p.ans.every((a,i)=>same2(mIn[i],a))){mBusy=true;mOk++;mCar(true);yay();const w=PRAISE[Math.floor(Math.random()*PRAISE.length)];msg(`${w} ${ansTxt(p)} 맞아!`,'good');speak(w);setTimeout(mNext,1300);return}
  mTries++;oops();
  if(mTries<2){const ht=p.hint[0];msg(`아깝다! 다시 해 볼까? 힌트: ${ht}`,'oops');mHintN=Math.max(mHintN,1);mIn=p.ans.map(()=>'');mF=0;mDraw();return}
  mGive(`정답은 ${ansTxt(p)}야. 괜찮아, 다음엔 맞힐 수 있어!`)}
 function mGive(t){const p=mCur;mBusy=true;mWrong.push(p);mIn=p.ans.slice();mDraw();mCar(false);msg(t,'info');speak('정답은 '+(p.f?`몫 ${p.ans[0]}, 나머지 ${p.ans[1]}`:p.ans[0]));setTimeout(mNext,2600)}
 function mNext(){mi++;if(mi<mq.length){mShow();return}
- mCur=null;const n=mq.length,bonus=mOk==n?5:mOk>=n*.7?3:1;fanfare();setStars(stars+bonus);
- $('winT').textContent=mOk==n?'다 맞혔다!':'도착!';$('winP').textContent=`${n}문제 중 ${mOk}문제 맞혔어요. 별 ${bonus}개 더! 기차가 ${n}칸이에요.`;
+ mCur=null;const n=mq.length,bonus=mOk>n*M_STAR_CUT?1:.5;fanfare();setStars(stars+bonus);burst();
+ $('winT').textContent=mOk==n?'다 맞혔다!':'도착!';$('winP').textContent=`${n}문제 중 ${mOk}문제 맞혔어요. ${bonus==1?'별 1개!':`별 반 개! (${Math.floor(n*M_STAR_CUT)+1}문제 이상 맞히면 1개)`} 기차가 ${n}칸이에요.`;
  mRetry=mWrong.length?mWrong.slice():null;const rb=$('winRetry');rb.hidden=!mRetry;rb.textContent=`틀린 ${mWrong.length}문제 다시`;
  $('winP').textContent+=kkMe()?' 랭킹에 올렸어요!':' [랭킹]에서 로그인하면 점수가 랭킹에 올라가요.';kkPost('math',mOk,n);
  $('win').classList.add('show');speak(mOk==n?'와! 다 맞혔어! 정말 대단해!':'도착! 정말 잘했어!')}
