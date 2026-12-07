@@ -4,8 +4,10 @@
 
 - 주소: https://kkeut-rank.panocheck.workers.dev (kkeut/index.html 의 `KK`)
 - D1: `kkeut-rank`. 표(kkuser·kkscore·kktok)는 처음 쓸 때 워커가 만듦.
+- 사이트 로그인(아이디 + 비밀번호 0000)도 이 서버의 계정을 써요. 같은 아이디면 다른 기기에서도 아이 이름·나이·별이 이어져요.
+- `POST /kk/load {tok}` · `POST /kk/save {tok,data}` (아이 기록 JSON 16KB까지, 표 `kkdata`)
 - `POST /kk/join {nick,pin}` · `POST /kk/score {tok,game,grade,ok,n}` · `GET /kk/rank?game=math|word&grade=1-6`(위 50명) · `POST /kk/me {tok}`
 - 제작자 `POST /api/kk/del {nick}`(나쁜 닉네임 지우기): `Authorization: Bearer <ADMIN_TOKEN>` 또는 제작자 폰 서명(Sig).
   ADMIN_TOKEN은 `npx.cmd wrangler secret put ADMIN_TOKEN` 으로 넣음(코드에 없음).
-- 저장: 닉네임, 숫자 4자리의 PBKDF2 값(소금 침), 게임·학년별 점수. 이름·이메일은 받지 않음.
+- 저장: 닉네임(=아이디), 숫자 4자리의 PBKDF2 값(소금 침), 게임·학년별 점수, 아이 기록(자녀 이름·나이·초등/미취학·별·쓴 글자). 이메일은 받지 않음.
 - 배포: 이 폴더(PC: Documents\motorcleaner\kk-worker)에서 `npx.cmd wrangler deploy`.

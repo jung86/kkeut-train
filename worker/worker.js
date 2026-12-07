@@ -46,6 +46,7 @@ async function kkTable(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS kkscore (uid INTEGER, game TEXT, grade INTEGER, total INTEGER, best INTEGER, plays INTEGER, t INTEGER, PRIMARY KEY (uid, game, grade))'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS kkscore_rank ON kkscore (game, grade, total DESC)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS kktok (th TEXT PRIMARY KEY, uid INTEGER, t INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS kkdata (uid INTEGER PRIMARY KEY, data TEXT, t INTEGER)'),
   ]);
   kkReady = true;
 }
@@ -117,11 +118,34 @@ async function kkMe(req, env) {
   const r = await env.DB.prepare('SELECT game, grade, total, best, plays FROM kkscore WHERE uid = ?1').bind(u.id).all();
   return json({ nick: u.nick, scores: r.results || [] });
 }
+// 여러 기기에서 같은 아이디 쓰기 (2026-12-07): 아이 이름·나이·별·쓴 글자 같은 기록을 아이디마다 하나 저장
+//   POST /kk/load {tok} → {data, t}   (없으면 data:null)
+//   POST /kk/save {tok, data} → {ok, t}   (data는 16KB까지의 JSON. 3초에 한 번까지)
+async function kkLoad(req, env) {
+  const b = await kkBody(req); if (!b) return json({ error: 'bad' }, 400);
+  await kkTable(env);
+  const u = await kkUser(env, b.tok); if (!u) return json({ error: 'auth' }, 401);
+  const r = await env.DB.prepare('SELECT data, t FROM kkdata WHERE uid = ?1').bind(u.id).first();
+  let data = null; try { data = r ? JSON.parse(r.data) : null; } catch (e) {}
+  return json({ data, t: r ? r.t : 0, nick: u.nick });
+}
+async function kkSave(req, env) {
+  const b = await kkBody(req); if (!b) return json({ error: 'bad' }, 400);
+  await kkTable(env);
+  const u = await kkUser(env, b.tok); if (!u) return json({ error: 'auth' }, 401);
+  if (!b.data || typeof b.data !== 'object' || Array.isArray(b.data)) return json({ error: 'bad' }, 400);
+  const txt = JSON.stringify(b.data); if (txt.length > 16384) return json({ error: 'big' }, 413);
+  const now = Date.now();
+  const r = await env.DB.prepare('SELECT t FROM kkdata WHERE uid = ?1').bind(u.id).first();
+  if (r && now - r.t < 3000) return json({ error: 'fast' }, 429);
+  await env.DB.prepare('INSERT INTO kkdata (uid, data, t) VALUES (?1, ?2, ?3) ON CONFLICT(uid) DO UPDATE SET data = ?2, t = ?3').bind(u.id, txt, now).run();
+  return json({ ok: true, t: now });
+}
 async function kkDel(env, b) {
   await kkTable(env);
   const u = await env.DB.prepare('SELECT id FROM kkuser WHERE lk = ?1').bind(kkNick(b.nick).toLowerCase().replace(/\s/g, '')).first();
   if (!u) return json({ error: 'none' }, 404);
-  await env.DB.batch([env.DB.prepare('DELETE FROM kkscore WHERE uid = ?1').bind(u.id), env.DB.prepare('DELETE FROM kktok WHERE uid = ?1').bind(u.id), env.DB.prepare('DELETE FROM kkuser WHERE id = ?1').bind(u.id)]);
+  await env.DB.batch([env.DB.prepare('DELETE FROM kkscore WHERE uid = ?1').bind(u.id), env.DB.prepare('DELETE FROM kktok WHERE uid = ?1').bind(u.id), env.DB.prepare('DELETE FROM kkdata WHERE uid = ?1').bind(u.id), env.DB.prepare('DELETE FROM kkuser WHERE id = ?1').bind(u.id)]);
   return json({ ok: true });
 }
 
@@ -133,6 +157,8 @@ async function route(req, env) {
     if (p === '/kk/score' && req.method === 'POST') return await kkScore(req, env);
     if (p === '/kk/rank' && req.method === 'GET') return await kkRank(url, env);
     if (p === '/kk/me' && req.method === 'POST') return await kkMe(req, env);
+    if (p === '/kk/load' && req.method === 'POST') return await kkLoad(req, env);
+    if (p === '/kk/save' && req.method === 'POST') return await kkSave(req, env);
     if (p === '/api/kk/del' && req.method === 'POST') {
       if (!(await authed(req, env))) return json({ error: 'auth' }, 401);
       return await kkDel(env, await req.json());

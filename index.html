@@ -296,12 +296,12 @@ h1{min-width:max-content}.games{flex-wrap:wrap}.games button{white-space:nowrap}
 <div class="win" id="loginOv"><div>
 <h2 style="font-size:34px">끝말잇기 기차</h2>
 <p class="pwnote">📢 비밀번호는 <b>0000</b>이에요.<br>아이디와 자녀 이름을 쓰고 비밀번호 0000을 넣어 주세요.</p>
-<label for="lgId">아이디</label><input id="lgId" maxlength="12" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영어·숫자·한글 2~12글자">
+<label for="lgId">아이디</label><input id="lgId" maxlength="10" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영어·숫자·한글 2~10글자">
 <label for="lgPw">비밀번호</label><input id="lgPw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" placeholder="0000">
 <label for="lgName">자녀 이름</label><input id="lgName" maxlength="10" autocomplete="off" placeholder="예) 승현">
 <p class="msg oops" id="lgMsg" style="min-height:0;font-size:18px;padding:8px" hidden></p>
 <button class="btn go" type="button" id="lgGo" style="width:100%;font-size:26px">들어가기</button>
-<p class="note">아이디·이름·별은 이 폰(태블릿) 안에만 저장돼요. 아이가 여럿이면 아이마다 다른 아이디로 들어오면 별이 따로 모여요.</p>
+<p class="note">같은 아이디로 들어오면 다른 폰·태블릿에서도 이름·나이·별이 이어져요. 아이디는 랭킹에 닉네임으로 보이니 진짜 이름 말고 별명을 써 주세요. 아이가 여럿이면 아이마다 다른 아이디로 들어와요.</p>
 </div></div>
 <div class="win" id="ageOv"><div>
 <h2 style="font-size:32px" id="agT">몇 살이에요?</h2>
@@ -936,16 +936,48 @@ const profs=()=>LS.get('kk-profiles',{});
 const prof=()=>KKU?profs()[KKU]:null;
 function lgMsg(t){const m=$('lgMsg');m.hidden=!t;m.textContent=t||''}
 function kidName(n){n=n||'';const c=n.charCodeAt(n.length-1)-0xAC00;return c>=0&&c<11172&&c%28?n+'이':n}
-$('lgGo').onclick=()=>{unlock();const id=$('lgId').value.trim(),pw=$('lgPw').value.trim(),nm=$('lgName').value.trim();
- if(!/^[0-9A-Za-z가-힣_]{2,12}$/.test(id)){lgMsg('아이디는 영어·숫자·한글로 2~12글자 써 주세요.');return}
+/* ===== 여러 기기에서 같은 아이디: 서버(kkeut-rank 워커)에 아이 기록 하나 저장. 서버가 안 되면 기기 안에만 ===== */
+const UK=(k,x)=>'kk-u-'+k+'-'+x;
+/* 이 아이디의 서버 열쇠 (랭킹에서 다른 닉네임으로 들어간 경우는 빼고) */
+const myTok=k=>{const me=LS.get(UK(k,'kkme'),null);return me&&String(me.nick||'').toLowerCase().replace(/\s/g,'')===k?me:null};
+function kkT(p,body,ms){return Promise.race([kkCall(p,body),new Promise((_,no)=>setTimeout(()=>no(0),ms||6000))])}
+function syncCollect(k){const P=profs()[k]||{},o=LS.get(UK(k,'opt'),{})||{};
+ return{name:P.name||'',age:P.age||0,kind:P.kind||'',pt:P.pt||0,grade:o.grade||'',game:o.game||'',stars:LS.get(UK(k,'stars'),0)||0,best:LS.get(UK(k,'best'),0)||0,wever:LS.get(UK(k,'wever'),[])||[],wpos:LS.get(UK(k,'wpos'),{})||{}}}
+/* 서버 기록과 합치기: 별·최고 기록은 큰 쪽, 쓴 글자는 합치고, 이름·나이는 나중에 바꾼 쪽. 바뀐 것이 있으면 true */
+function syncMerge(k,d){if(!d||typeof d!='object')return false;const Ps=profs(),p=Ps[k]||{id:k};let ch=false;
+ if((d.pt||0)>(p.pt||0)||!p.name){['name','age','kind'].forEach(x=>{if(d[x]&&p[x]!==d[x]){p[x]=d[x];ch=true}});if((d.pt||0)>(p.pt||0))p.pt=d.pt;
+  if(d.grade||d.game){const o=LS.get(UK(k,'opt'),{})||{};if(d.grade&&o.grade!==d.grade){o.grade=d.grade;ch=true}if(d.game&&o.game!==d.game){o.game=d.game;ch=true}LS.set(UK(k,'opt'),o)}}
+ Ps[k]=p;LS.set('kk-profiles',Ps);
+ ['stars','best'].forEach(x=>{const a=LS.get(UK(k,x),0)||0;if((+d[x]||0)>a){LS.set(UK(k,x),+d[x]);ch=true}});
+ const we=new Set(LS.get(UK(k,'wever'),[])||[]),n0=we.size;(Array.isArray(d.wever)?d.wever:[]).forEach(x=>typeof x=='string'&&x.length<12&&we.add(x));if(we.size>n0){LS.set(UK(k,'wever'),[...we]);ch=true}
+ const wp=LS.get(UK(k,'wpos'),null);if(!wp&&d.wpos&&typeof d.wpos=='object')LS.set(UK(k,'wpos'),d.wpos);
+ return ch}
+let syncTimer=0;
+function syncPush(now){if(!KKU)return;clearTimeout(syncTimer);const go=()=>{syncTimer=0;const me=myTok(KKU);if(!me)return;const body=JSON.stringify({tok:me.tok,data:syncCollect(KKU)});
+  try{fetch(KK+'/kk/save',{method:'POST',headers:{'Content-Type':'text/plain'},body,keepalive:true}).then(r=>{if(r.status==401)LS.set(UK(KKU,'kkme'),null)}).catch(()=>{})}catch(e){}};
+ if(now)go();else syncTimer=setTimeout(go,4000)}
+const _sset=store.set;store.set=(k,v)=>{_sset(k,v);if(['stars','best','wever','wpos','opt'].includes(k))syncPush()};
+addEventListener('pagehide',()=>{if(syncTimer)syncPush(true)});
+$('lgGo').onclick=async()=>{unlock();const id=$('lgId').value.trim(),pw=$('lgPw').value.trim(),nm=$('lgName').value.trim();
+ if(!/^[0-9A-Za-z가-힣_]{2,10}$/.test(id)){lgMsg('아이디는 영어·숫자·한글로 2~10글자 써 주세요.');return}
  if(pw!==PW){lgMsg('비밀번호가 달라요. 비밀번호는 0000이에요!');return}
- const P=profs(),k=id.toLowerCase(),had=Object.keys(P).length>0;
- if(!P[k]&&!nm){lgMsg('자녀 이름을 써 주세요.');return}
  if(nm&&/[<>&"']/.test(nm)){lgMsg('이름에 < > 같은 기호는 못 써요.');return}
- P[k]=Object.assign(P[k]||{},{id},nm?{name:nm}:{});
+ const k=id.toLowerCase();$('lgGo').disabled=true;lgMsg('');$('lgGo').textContent='들어가는 중…';
+ let tok=null,remote=null,nick=id;
+ try{const r=await kkT('/kk/join',{nick:id,pin:pw});
+  if(r.st==200){tok=r.j.tok;nick=r.j.nick;try{const q=await kkT('/kk/load',{tok});if(q.st==200)remote=q.j.data}catch(e){}}
+  else if(r.j&&r.j.error=='wrong'){lgMsg('이 아이디는 다른 사람이 쓰고 있어요. 다른 아이디를 써 주세요.');$('lgGo').disabled=false;$('lgGo').textContent='들어가기';return}
+  else if(r.j&&r.j.error=='locked'){lgMsg(`잠깐 쉬었다가 ${r.j.wait}분 뒤에 다시 해 주세요.`);$('lgGo').disabled=false;$('lgGo').textContent='들어가기';return}}
+ catch(e){/* 서버가 안 되면 이 기기에만 저장 */}
+ const P=profs(),had=Object.keys(P).length>0;
+ if(!P[k]&&!nm&&!(remote&&remote.name)){lgMsg('자녀 이름을 써 주세요.');$('lgGo').disabled=false;$('lgGo').textContent='들어가기';return}
+ P[k]=Object.assign(P[k]||{},{id});LS.set('kk-profiles',P);
  /* 이 폰에서 처음 만드는 아이디면, 지금까지 모은 별·기록을 그 아이에게 옮겨 줌 */
- if(!had)['opt','stars','best','learned','wpos','wever','kkme'].forEach(x=>{const v=LS.get('kk-'+x,null);if(v!=null&&LS.get('kk-u-'+k+'-'+x,null)==null)LS.set('kk-u-'+k+'-'+x,v)});
- LS.set('kk-profiles',P);LS.set('kk-cur',k);location.reload()};
+ if(!had)['opt','stars','best','learned','wpos','wever'].forEach(x=>{const v=LS.get('kk-'+x,null);if(v!=null&&LS.get(UK(k,x),null)==null)LS.set(UK(k,x),v)});
+ if(tok)LS.set(UK(k,'kkme'),{tok,nick});
+ if(remote)syncMerge(k,remote);
+ if(nm){const Q=profs();if(Q[k].name!==nm){Q[k].name=nm;Q[k].pt=Date.now();LS.set('kk-profiles',Q)}}
+ LS.set('kk-cur',k);location.reload()};
 ['lgId','lgPw','lgName'].forEach((x,i,a)=>$(x).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();i<2?$(a[i+1]).focus():$('lgGo').click()}}));
 let agA=null,agK=null;
 function agPaint(){document.querySelectorAll('#agAge button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==agA));document.querySelectorAll('#agKind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==agK));
@@ -954,11 +986,11 @@ $('agAge').onclick=e=>{const b=e.target.closest('button');if(!b)return;agA=+b.da
 $('agKind').onclick=e=>{const b=e.target.closest('button');if(!b)return;agK=b.dataset.v;agPaint()};
 function agOpen(){const P=prof()||{};agA=P.age||null;agK=P.kind||null;$('agT').textContent=`${kidName(P.name)||'우리 아이'}는 몇 살이에요?`;agPaint();$('startOv').classList.remove('show');$('ageOv').classList.add('show')}
 $('agGo').onclick=()=>{if(!agA){$('agNote').textContent='나이를 골라 주세요!';return}if(!agK){$('agNote').textContent='미취학 아동인지 초등학생인지 골라 주세요!';return}
- const P=profs();P[KKU]=Object.assign(P[KKU]||{},{age:agA,kind:agK});LS.set('kk-profiles',P);
+ const P=profs();P[KKU]=Object.assign(P[KKU]||{},{age:agA,kind:agK,pt:Date.now()});LS.set('kk-profiles',P);
  if(agK=='pre'){opt.game='write'}else{if(opt.game=='write')opt.game='chain';opt.grade=String(Math.min(6,Math.max(1,agA-6)))}
- store.set('opt',opt);location.reload()};
+ store.set('opt',opt);syncPush(true);setTimeout(()=>location.reload(),150)};
 $('whoAge').onclick=agOpen;
-$('whoOut').onclick=()=>{wFlush&&wFlush(true);LS.set('kk-cur',null);location.reload()};
+$('whoOut').onclick=()=>{wFlush&&wFlush(true);if(syncTimer)syncPush(true);LS.set('kk-cur',null);location.reload()};
 /* 메뉴: 아이 나이에 맞는 놀이만 먼저 보여 주고, [다른 놀이도 보기]로 나머지 */
 function gLimit(kind){const bs=[...document.querySelectorAll('#gameSeg2 button')];if(!kind){bs.forEach(b=>b.classList.remove('hide'));$('moreG').hidden=true;return}
  bs.forEach(b=>b.classList.toggle('hide',b.dataset.k!=kind&&b.dataset.v!=opt.game));$('moreG').hidden=false}
@@ -966,7 +998,15 @@ $('moreG').onclick=()=>{document.querySelectorAll('#gameSeg2 button').forEach(b=
 (function gate(){const P=prof();
  if(!P){$('startOv').classList.remove('show');$('loginOv').classList.add('show');return}
  $('who').hidden=false;$('whoT').textContent=`${kidName(P.name)} 안녕!${P.age?` (${P.age}살 · ${P.kind=='pre'?'미취학':'초등학생'})`:''}`;
- gLimit(P.kind);if(!P.kind)agOpen()})();
+ gLimit(P.kind);if(!P.kind)agOpen();syncPull()})();
+/* 들어올 때마다 서버 기록을 받아 합치고, 합친 것을 다시 올림. 예전에 기기에만 만든 아이디면 서버에도 만들어 줌 */
+async function syncPull(){if(!KKU)return;let me=myTok(KKU);
+ try{if(!me){const P=prof()||{};const r=await kkT('/kk/join',{nick:P.id||KKU,pin:PW});if(r.st!=200)return;me={tok:r.j.tok,nick:r.j.nick};LS.set(UK(KKU,'kkme'),me)}
+  const q=await kkT('/kk/load',{tok:me.tok});if(q.st==401){LS.set(UK(KKU,'kkme'),null);return}if(q.st!=200)return;
+  const before=JSON.stringify(prof()),ch=syncMerge(KKU,q.j.data);
+  if(ch){if(JSON.stringify(prof())!==before&&!sessionStorage.getItem('kkSyncR')){sessionStorage.setItem('kkSyncR','1');location.reload();return}
+   stars=LS.get(UK(KKU,'stars'),0)||0;$('star').textContent=stars;best=LS.get(UK(KKU,'best'),0)||0;$('bestN').textContent=best}
+  sessionStorage.removeItem('kkSyncR');syncPush(true)}catch(e){}}
 $('gradeBadge').onclick=()=>$('startOv').classList.add('show');
 $('startBtn').onclick=()=>{unlock();tone([[523,.12],[784,.2]]);$('startOv').classList.remove('show');startGame()};
 $('newBtn').onclick=()=>{unlock();startGame()};$('winBtn').onclick=()=>{unlock();startGame()};
