@@ -295,16 +295,16 @@ h1{min-width:max-content}.games{flex-wrap:wrap}.games button{white-space:nowrap}
 </div></div>
 <div class="win" id="loginOv"><div>
 <h2 style="font-size:34px">끝말잇기 기차</h2>
-<p class="pwnote">📢 비밀번호는 <b>0000</b>이에요.<br>아이디와 자녀 이름을 쓰고 비밀번호 0000을 넣어 주세요.</p>
+<p class="pwnote">📢 비밀번호는 <b>0000</b>이에요.<br>아이디를 쓰고 비밀번호 0000을 넣어 주세요.</p>
 <label for="lgId">아이디</label><input id="lgId" maxlength="10" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="영어·숫자·한글 2~10글자">
 <label for="lgPw">비밀번호</label><input id="lgPw" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" placeholder="0000">
-<label for="lgName">자녀 이름</label><input id="lgName" maxlength="10" autocomplete="off" placeholder="예) 승현">
 <p class="msg oops" id="lgMsg" style="min-height:0;font-size:18px;padding:8px" hidden></p>
 <button class="btn go" type="button" id="lgGo" style="width:100%;font-size:26px">들어가기</button>
 <p class="note">같은 아이디로 들어오면 다른 폰·태블릿에서도 이름·나이·별이 이어져요. 아이디는 랭킹에 닉네임으로 보이니 진짜 이름 말고 별명을 써 주세요. 아이가 여럿이면 아이마다 다른 아이디로 들어와요.</p>
 </div></div>
 <div class="win" id="ageOv"><div>
 <h2 style="font-size:32px" id="agT">몇 살이에요?</h2>
+<div id="agNameBox" hidden><p style="margin:0">자녀 이름</p><input id="agName" maxlength="10" autocomplete="off" placeholder="예) 승현" style="width:100%;font:inherit;font-size:24px;min-height:52px;border:3px solid var(--line);border-radius:14px;padding:4px 14px;margin:4px 0 10px;background:light-dark(#f6f9ff,#14204a);color:var(--ink)"></div>
 <p style="margin:0">나이 (만 나이)</p>
 <div class="seg ages" id="agAge"><button data-v="4">4살</button><button data-v="5">5살</button><button data-v="6">6살</button><button data-v="7">7살</button><button data-v="8">8살</button><button data-v="9">9살</button><button data-v="10">10살</button><button data-v="11">11살</button><button data-v="12">12살</button><button data-v="13">13살</button></div>
 <p style="margin:0">어디에 다녀요?</p>
@@ -958,10 +958,9 @@ function syncPush(now){if(!KKU)return;clearTimeout(syncTimer);const go=()=>{sync
  if(now)go();else syncTimer=setTimeout(go,4000)}
 const _sset=store.set;store.set=(k,v)=>{_sset(k,v);if(['stars','best','wever','wpos','opt'].includes(k))syncPush()};
 addEventListener('pagehide',()=>{if(syncTimer)syncPush(true)});
-$('lgGo').onclick=async()=>{unlock();const id=$('lgId').value.trim(),pw=$('lgPw').value.trim(),nm=$('lgName').value.trim();
+$('lgGo').onclick=async()=>{unlock();const id=$('lgId').value.trim(),pw=$('lgPw').value.trim();
  if(!/^[0-9A-Za-z가-힣_]{2,10}$/.test(id)){lgMsg('아이디는 영어·숫자·한글로 2~10글자 써 주세요.');return}
  if(pw!==PW){lgMsg('비밀번호가 달라요. 비밀번호는 0000이에요!');return}
- if(nm&&/[<>&"']/.test(nm)){lgMsg('이름에 < > 같은 기호는 못 써요.');return}
  const k=id.toLowerCase();$('lgGo').disabled=true;lgMsg('');$('lgGo').textContent='들어가는 중…';
  let tok=null,remote=null,nick=id;
  try{const r=await kkT('/kk/join',{nick:id,pin:pw});
@@ -970,23 +969,21 @@ $('lgGo').onclick=async()=>{unlock();const id=$('lgId').value.trim(),pw=$('lgPw'
   else if(r.j&&r.j.error=='locked'){lgMsg(`잠깐 쉬었다가 ${r.j.wait}분 뒤에 다시 해 주세요.`);$('lgGo').disabled=false;$('lgGo').textContent='들어가기';return}}
  catch(e){/* 서버가 안 되면 이 기기에만 저장 */}
  const P=profs(),had=Object.keys(P).length>0;
- if(!P[k]&&!nm&&!(remote&&remote.name)){lgMsg('자녀 이름을 써 주세요.');$('lgGo').disabled=false;$('lgGo').textContent='들어가기';return}
  P[k]=Object.assign(P[k]||{},{id});LS.set('kk-profiles',P);
  /* 이 폰에서 처음 만드는 아이디면, 지금까지 모은 별·기록을 그 아이에게 옮겨 줌 */
  if(!had)['opt','stars','best','learned','wpos','wever'].forEach(x=>{const v=LS.get('kk-'+x,null);if(v!=null&&LS.get(UK(k,x),null)==null)LS.set(UK(k,x),v)});
  if(tok)LS.set(UK(k,'kkme'),{tok,nick});
  if(remote)syncMerge(k,remote);
- if(nm){const Q=profs();if(Q[k].name!==nm){Q[k].name=nm;Q[k].pt=Date.now();LS.set('kk-profiles',Q)}}
  LS.set('kk-cur',k);location.reload()};
-['lgId','lgPw','lgName'].forEach((x,i,a)=>$(x).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();i<2?$(a[i+1]).focus():$('lgGo').click()}}));
+['lgId','lgPw'].forEach((x,i,a)=>$(x).addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();i<1?$(a[i+1]).focus():$('lgGo').click()}}));
 let agA=null,agK=null;
 function agPaint(){document.querySelectorAll('#agAge button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==agA));document.querySelectorAll('#agKind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==agK));
  $('agNote').textContent=agK=='pre'?'미취학 아동은 ㄱㄴㄷ·ABC·숫자·단어 따라 쓰기로 시작해요.':agK=='elem'?`초등학생은 끝말잇기·받아쓰기·산수를 해요.${agA>=7?' '+Math.min(6,Math.max(1,agA-6))+'학년으로 맞춰 둘게요.':''}`:''}
 $('agAge').onclick=e=>{const b=e.target.closest('button');if(!b)return;agA=+b.dataset.v;agK=agA<=6?'pre':'elem';agPaint()};
 $('agKind').onclick=e=>{const b=e.target.closest('button');if(!b)return;agK=b.dataset.v;agPaint()};
-function agOpen(){const P=prof()||{};agA=P.age||null;agK=P.kind||null;$('agT').textContent=`${kidName(P.name)||'우리 아이'}는 몇 살이에요?`;agPaint();$('startOv').classList.remove('show');$('ageOv').classList.add('show')}
-$('agGo').onclick=()=>{if(!agA){$('agNote').textContent='나이를 골라 주세요!';return}if(!agK){$('agNote').textContent='미취학 아동인지 초등학생인지 골라 주세요!';return}
- const P=profs();P[KKU]=Object.assign(P[KKU]||{},{age:agA,kind:agK,pt:Date.now()});LS.set('kk-profiles',P);
+function agOpen(){const P=prof()||{};agA=P.age||null;agK=P.kind||null;$('agNameBox').hidden=!!P.name;$('agT').textContent=P.name?`${kidName(P.name)}는 몇 살이에요?`:'반가워요! 아이를 알려 주세요';agPaint();$('startOv').classList.remove('show');$('ageOv').classList.add('show')}
+$('agGo').onclick=()=>{const nb=!$('agNameBox').hidden,nm=$('agName').value.trim();if(nb&&!nm){$('agNote').textContent='자녀 이름을 써 주세요!';return}if(nb&&/[<>&"']/.test(nm)){$('agNote').textContent='이름에 < > 같은 기호는 못 써요.';return}if(!agA){$('agNote').textContent='나이를 골라 주세요!';return}if(!agK){$('agNote').textContent='미취학 아동인지 초등학생인지 골라 주세요!';return}
+ const P=profs();P[KKU]=Object.assign(P[KKU]||{},{age:agA,kind:agK,pt:Date.now()},nb?{name:nm}:{});LS.set('kk-profiles',P);
  if(agK=='pre'){opt.game='write'}else{if(opt.game=='write')opt.game='chain';opt.grade=String(Math.min(6,Math.max(1,agA-6)))}
  store.set('opt',opt);syncPush(true);setTimeout(()=>location.reload(),150)};
 $('whoAge').onclick=agOpen;
@@ -998,7 +995,7 @@ $('moreG').onclick=()=>{document.querySelectorAll('#gameSeg2 button').forEach(b=
 (function gate(){const P=prof();
  if(!P){$('startOv').classList.remove('show');$('loginOv').classList.add('show');return}
  $('who').hidden=false;$('whoT').textContent=`${kidName(P.name)} 안녕!${P.age?` (${P.age}살 · ${P.kind=='pre'?'미취학':'초등학생'})`:''}`;
- gLimit(P.kind);if(!P.kind)agOpen();syncPull()})();
+ gLimit(P.kind);if(!P.kind||!P.name)agOpen();syncPull()})();
 /* 들어올 때마다 서버 기록을 받아 합치고, 합친 것을 다시 올림. 예전에 기기에만 만든 아이디면 서버에도 만들어 줌 */
 async function syncPull(){if(!KKU)return;let me=myTok(KKU);
  try{if(!me){const P=prof()||{};const r=await kkT('/kk/join',{nick:P.id||KKU,pin:PW});if(r.st!=200)return;me={tok:r.j.tok,nick:r.j.nick};LS.set(UK(KKU,'kkme'),me)}
