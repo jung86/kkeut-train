@@ -142,13 +142,15 @@ h1{white-space:nowrap;font-size:clamp(24px,6.5vw,44px);line-height:1.05;margin:0
 #rankOv input{width:100%;font:inherit;font-size:24px;min-height:52px;border:3px solid var(--line);border-radius:14px;padding:4px 14px;margin:4px 0 10px;background:light-dark(#f6f9ff,#14204a);color:var(--ink)}
 .rkTabs{justify-content:center;flex-wrap:wrap;margin:6px 0}
 /* 글자 쓰기 (4~6세) */
+.wu{display:inline-block;font-size:26px;margin-right:2px;color:var(--soft)}.wu.ok{color:#2fb36b}.wu.now{color:#fff;background:var(--red);border-radius:8px;padding:0 6px}
+.wstrip button{padding:0 8px}
 h1{min-width:max-content}.games{flex-wrap:wrap}.games button{white-space:nowrap}
 #startOv .games{gap:6px}
 .wtop{display:flex;align-items:center;gap:14px;margin:10px 0}
 .wtop .ball{width:clamp(78px,20vw,110px);font-size:clamp(46px,12vw,66px);background:var(--blu)}
 .wtop p{margin:0;font-size:26px}.wtop .alt{font-size:18px;color:var(--soft)}
 .wtop .btn{margin-left:auto;min-height:44px;padding:4px 14px;font-size:17px}
-.wsets{justify-content:center}.wsets button{flex:1;font-size:22px;min-height:52px;white-space:nowrap;padding:4px 6px}
+.wsets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.wsets button{font-size:22px;min-height:52px;white-space:nowrap;padding:4px 6px}
 #wPad{width:100%;height:clamp(260px,min(92vw,56vh),560px);border:3px solid var(--line);border-radius:22px;background:light-dark(#fffdf3,#14204a);touch-action:none;display:block;-webkit-user-select:none;user-select:none}
 #wMsg{min-height:0;font-size:19px;padding:9px 12px;margin:0 0 10px}
 .wstrip{display:flex;align-items:flex-end;gap:5px;overflow-x:auto;padding:8px 2px 12px;margin-top:12px;scrollbar-width:none}
@@ -237,7 +239,7 @@ h1{min-width:max-content}.games{flex-wrap:wrap}.games button{white-space:nowrap}
 
 <section class="play wr" id="write" hidden>
 <div class="pl">
-<div class="seg wsets" id="wsSeg"><button data-v="ko">ㄱㄴㄷ</button><button data-v="AB">ABC</button><button data-v="ab">abc</button><button data-v="num">123</button></div>
+<div class="seg wsets" id="wsSeg"><button data-v="ko">ㄱㄴㄷ</button><button data-v="AB">ABC</button><button data-v="ab">abc</button><button data-v="num">123</button><button data-v="kw">한글 단어</button><button data-v="ew">영어 단어</button></div>
 <div class="wtop"><div class="ball" id="wBig">ㄱ</div><div><p id="wName">기역</p><p class="alt" id="wWord"></p><p class="alt" id="wProg"></p></div><button class="btn" type="button" id="wSay">듣기</button></div>
 <div class="msg info" id="wMsg">초록 동그라미에서 시작해서 선을 따라가 봐!</div>
 </div>
@@ -284,7 +286,7 @@ h1{min-width:max-content}.games{flex-wrap:wrap}.games button{white-space:nowrap}
 <p class="note" id="rkHow"></p>
 <button class="btn go" type="button" id="rkClose">닫기</button>
 </div></div>
-<div class="win show" id="startOv"><div><h2>끝말잇기 기차</h2><p>끝말잇기, 받아쓰기, 산수, 글자 쓰기를 해 보자!</p><p style="margin:14px 0 6px">무슨 놀이 할까?</p><div class="seg games" id="gameSeg2" style="justify-content:center"><button data-v="chain">끝말잇기</button><button data-v="dict">받아쓰기</button><button data-v="math">산수</button><button data-v="write">글자 쓰기</button><button data-v="adult">성인</button></div><div id="ovLang"><p style="margin:14px 0 6px">어떤 말로 할까?</p><div class="seg langs" id="langSeg2" style="justify-content:center"><button data-v="ko">한국어</button><button data-v="en">영어</button></div></div><div id="ovGrade"><p style="margin:14px 0 6px">몇 학년이야?</p><div class="seg grades" id="gradeSeg2" style="justify-content:center;margin-bottom:16px"><button data-v="1">1학년</button><button data-v="2">2학년</button><button data-v="3">3학년</button><button data-v="4">4학년</button><button data-v="5">5학년</button><button data-v="6">6학년</button></div></div><div id="ovSet" hidden><p style="margin:14px 0 6px">무엇을 써 볼까? (4~6세)</p><div class="seg wsets" id="wsSeg2" style="margin-bottom:16px"><button data-v="ko">ㄱㄴㄷ</button><button data-v="AB">ABC</button><button data-v="ab">abc</button><button data-v="num">123</button></div></div><div id="ovOps" hidden><p style="margin:0 0 6px">어떤 계산을 할까?</p><div class="seg grades opsSeg" id="opsSeg2" style="justify-content:center;margin-bottom:16px"><button data-v="+">덧셈</button><button data-v="-">뺄셈</button><button data-v="x">곱셈</button><button data-v="/">나눗셈</button><button data-v="m">혼합</button></div></div><button class="btn go" id="startBtn" style="font-size:30px;padding:12px 40px">시작!</button><p class="note">소리가 안 들리면 폰 소리를 키우고, 아이폰은 옆면 무음 스위치를 꺼 주세요.</p></div></div>
+<div class="win show" id="startOv"><div><h2>끝말잇기 기차</h2><p>끝말잇기, 받아쓰기, 산수, 글자 쓰기를 해 보자!</p><p style="margin:14px 0 6px">무슨 놀이 할까?</p><div class="seg games" id="gameSeg2" style="justify-content:center"><button data-v="chain">끝말잇기</button><button data-v="dict">받아쓰기</button><button data-v="math">산수</button><button data-v="write">글자 쓰기</button><button data-v="adult">성인</button></div><div id="ovLang"><p style="margin:14px 0 6px">어떤 말로 할까?</p><div class="seg langs" id="langSeg2" style="justify-content:center"><button data-v="ko">한국어</button><button data-v="en">영어</button></div></div><div id="ovGrade"><p style="margin:14px 0 6px">몇 학년이야?</p><div class="seg grades" id="gradeSeg2" style="justify-content:center;margin-bottom:16px"><button data-v="1">1학년</button><button data-v="2">2학년</button><button data-v="3">3학년</button><button data-v="4">4학년</button><button data-v="5">5학년</button><button data-v="6">6학년</button></div></div><div id="ovSet" hidden><p style="margin:14px 0 6px">무엇을 써 볼까? (4~6세)</p><div class="seg wsets" id="wsSeg2" style="margin-bottom:16px"><button data-v="ko">ㄱㄴㄷ</button><button data-v="AB">ABC</button><button data-v="ab">abc</button><button data-v="num">123</button><button data-v="kw">한글 단어</button><button data-v="ew">영어 단어</button></div></div><div id="ovOps" hidden><p style="margin:0 0 6px">어떤 계산을 할까?</p><div class="seg grades opsSeg" id="opsSeg2" style="justify-content:center;margin-bottom:16px"><button data-v="+">덧셈</button><button data-v="-">뺄셈</button><button data-v="x">곱셈</button><button data-v="/">나눗셈</button><button data-v="m">혼합</button></div></div><button class="btn go" id="startBtn" style="font-size:30px;padding:12px 40px">시작!</button><p class="note">소리가 안 들리면 폰 소리를 키우고, 아이폰은 옆면 무음 스위치를 꺼 주세요.</p></div></div>
 
 <script>
 {
@@ -405,7 +407,7 @@ $('passBtn').onclick=()=>{if(!need||busy)return;
 
 /* 음성 입력 */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOk=false;
-function badge(){if(ADULT()){$('gradeBadge').textContent='성인';return}if(WRITE()){$('gradeBadge').textContent='4~6세 · '+(({ko:'ㄱㄴㄷ',AB:'ABC',ab:'abc',num:'123'})[opt.wset]||'ㄱㄴㄷ');return}$('gradeBadge').textContent=opt.grade+'학년'+(MATH()?' · 산수':EN()?' · 영어':'')}
+function badge(){if(ADULT()){$('gradeBadge').textContent='성인';return}if(WRITE()){$('gradeBadge').textContent='4~6세 · '+(({ko:'ㄱㄴㄷ',AB:'ABC',ab:'abc',num:'123',kw:'한글 단어',ew:'영어 단어'})[opt.wset]||'ㄱㄴㄷ');return}$('gradeBadge').textContent=opt.grade+'학년'+(MATH()?' · 산수':EN()?' · 영어':'')}
 const UA=navigator.userAgent||'';const ANDROID=/Android/i.test(UA)||(/Linux/.test(UA)&&!/CrOS/.test(UA)&&navigator.maxTouchPoints>0);
 const INAPP=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|; wv\)/i.test(UA);const SAMSUNG=/SamsungBrowser/i.test(UA);
 const UA_NAME=INAPP?'앱 안 브라우저':SAMSUNG?'삼성 인터넷':/CriOS|Chrome/.test(UA)?'크롬':/Safari/.test(UA)?'사파리':'기타';
@@ -799,24 +801,43 @@ const GL={
 const KN={'ㄱ':['기역','기차'],'ㄴ':['니은','나비'],'ㄷ':['디귿','도토리'],'ㄹ':['리을','라면'],'ㅁ':['미음','모자'],'ㅂ':['비읍','바나나'],'ㅅ':['시옷','사과'],'ㅇ':['이응','오리'],'ㅈ':['지읒','자동차'],'ㅊ':['치읓','치즈'],'ㅋ':['키읔','코끼리'],'ㅌ':['티읕','토끼'],'ㅍ':['피읖','포도'],'ㅎ':['히읗','하마']};
 const EW='apple ball cat dog egg fish goat hat ice juice kite lion moon nest owl pig queen rabbit sun tree umbrella van water box yoyo zebra'.split(' ');
 const NN={'1':['일','하나'],'2':['이','둘'],'3':['삼','셋'],'4':['사','넷'],'5':['오','다섯'],'6':['육','여섯'],'7':['칠','일곱'],'8':['팔','여덟'],'9':['구','아홉'],'0':['영','공']};
-const WSETS={ko:{t:'ㄱㄴㄷ',l:[...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ']},AB:{t:'ABC',l:[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],en:1},ab:{t:'abc',l:[...'abcdefghijklmnopqrstuvwxyz'],en:1},num:{t:'123',l:[...'1234567890']}};
-const W_CYC=10,W_TOL=13,W_OFF=21,W_LA=10,W_COL=['#ff5a4e','#3d8bff','#2fb36b','#ff9f1c'];
+/* 모음 획: 0~100 칸 (글자 칸에 맞춰 늘려 씀) */
+const VW={'ㅏ':[[[40,4],[40,96]],[[40,46],[82,46]]],'ㅑ':[[[38,4],[38,96]],[[38,34],[80,34]],[[38,62],[80,62]]],'ㅓ':[[[12,46],[58,46]],[[60,4],[60,96]]],'ㅕ':[[[12,34],[58,34]],[[12,62],[58,62]],[[60,4],[60,96]]],
+'ㅣ':[[[50,4],[50,96]]],'ㅐ':[[[22,4],[22,96]],[[22,46],[56,46]],[[72,4],[72,96]]],'ㅔ':[[[6,46],[38,46]],[[42,14],[42,86]],[[74,4],[74,96]]],
+'ㅗ':[[[50,12],[50,55]],[[4,58],[96,58]]],'ㅛ':[[[35,12],[35,55]],[[65,12],[65,55]],[[4,58],[96,58]]],'ㅜ':[[[4,38],[96,38]],[[50,38],[50,92]]],'ㅠ':[[[4,38],[96,38]],[[35,38],[35,92]],[[65,38],[65,92]]],'ㅡ':[[[4,50],[96,50]]]};
+const JA='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',MO='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',BA=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+const wfit=(G,src,b)=>G.map(st=>st.map(([x,y])=>[b[0]+(x-src[0])/(src[2]-src[0])*b[2],b[1]+(y-src[1])/(src[3]-src[1])*b[3]]));
+/* 한 글자(음절)를 초성·중성·종성 획으로: 세로 모음(ㅏㅓㅣ…)은 옆에, 가로 모음(ㅗㅜㅡ…)은 아래, 받침은 맨 아래 */
+function syl(c){const k=c.charCodeAt(0)-0xAC00;if(k<0||k>11171)return null;const I=JA[Math.floor(k/588)],V=MO[Math.floor(k%588/28)],F=BA[k%28];if(!GL[I]||!VW[V]||(F&&!GL[F]))return null;
+ const vert='ㅏㅑㅓㅕㅣㅐㅔ'.includes(V),C=[15,15,85,85],S=[0,0,100,100];let b;
+ if(vert)b=F?[[6,6,54,44],[60,2,36,62],[18,66,64,30]]:[[6,16,54,68],[60,4,36,92]];
+ else b=F?[[22,4,56,28],[6,33,88,30],[22,68,56,28]]:[[18,8,64,44],[6,50,88,46]];
+ return cat(wfit(GL[I],C,b[0]),wfit(VW[V],S,b[1]),F?wfit(GL[F],C,b[2]):[])}
+const KWD=[['기차','🚂'],['나비','🦋'],['오리','🦆'],['우유','🥛'],['바다','🌊'],['모자','🧢'],['포도','🍇'],['하마','🦛'],['사자','🦁'],['고래','🐋'],['거미','🕷️'],['나무','🌳'],['버스','🚌'],['피자','🍕'],['치즈','🧀'],['아기','👶'],['엄마','👩'],['사탕','🍬'],['우산','☂️'],['수박','🍉'],['별','⭐'],['해','☀️'],['곰','🐻'],['집','🏠'],['공','⚽'],['달','🌙'],['토마토','🍅'],['바나나','🍌'],['자동차','🚗'],['비행기','✈️']];
+const EWD=[['CAT','🐱'],['DOG','🐶'],['SUN','☀️'],['BUS','🚌'],['PIG','🐷'],['HAT','🎩'],['CUP','🥤'],['BEE','🐝'],['FOX','🦊'],['EGG','🥚'],['COW','🐄'],['BED','🛏️'],['BOX','📦'],['CAR','🚗'],['FISH','🐟'],['BALL','⚽'],['CAKE','🎂'],['STAR','⭐'],['MOON','🌙'],['LION','🦁'],['FROG','🐸'],['DUCK','🦆']];
+const WPIC=Object.fromEntries(KWD.concat(EWD));
+const WSETS={ko:{t:'ㄱㄴㄷ',l:[...'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ']},kw:{t:'한글 단어',l:KWD.map(x=>x[0]),word:1},ew:{t:'영어 단어',l:EWD.map(x=>x[0]),word:1,en:1},AB:{t:'ABC',l:[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],en:1},ab:{t:'abc',l:[...'abcdefghijklmnopqrstuvwxyz'],en:1},num:{t:'123',l:[...'1234567890']}};
+const W_CYC=10,W_WCYC=5,W_TOL=13,W_OFF=21,W_LA=10,W_COL=['#ff5a4e','#3d8bff','#2fb36b','#ff9f1c'];
 function resample(s,step=2){const o=[s[0].slice()];let a=s[0];for(let i=1;i<s.length;i++){const b=s[i];let d=Math.hypot(b[0]-a[0],b[1]-a[1]);while(d>=step){const t=step/d;a=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];o.push(a);d=Math.hypot(b[0]-a[0],b[1]-a[1])}}const L=s[s.length-1],e=o[o.length-1];if(Math.hypot(L[0]-e[0],L[1]-e[1])>.6)o.push(L.slice());return o}
 const wset=()=>WSETS[opt.wset]||WSETS.ko;
 let wPos=store.get('wpos',{}),wEver=new Set(store.get('wever',[])),wCyc=0;
-let wDemoT=0,wCh='',wR=[],wSi=0,wP=0,wInk=null,wGot=false,wFin=false,wTimer=0,wDemo=null;
+let wDemoT=0,wCh='',wU=[],wUi=0,wR=[],wSi=0,wP=0,wInk=null,wGot=false,wFin=false,wTimer=0,wDemo=null;
 const wpad=$('wPad');let wctx=null,wk=1,wox=0,woy=0;
-function wName(c){if(KN[c])return KN[c][0];if(NN[c])return NN[c][0];return c==c.toUpperCase()?`대문자 ${c}`:`소문자 ${c}`}
-function wSub(c){if(KN[c])return `${KN[c][1]}의 ${c}`;if(NN[c])return `${c}은 ${NN[c][1]}`.replace(/([2459])은/,'$1는');const w=EW[c.toLowerCase().charCodeAt(0)-97];return `${c} · ${w}`}
-function wSpeak(){const c=wCh;if(KN[c])speak(`${KN[c][0]}! ${KN[c][1]}의 ${KN[c][0]}`);else if(NN[c])speak(`${NN[c][0]}, ${NN[c][1]}`);else speak(`${c.toUpperCase()} for ${EW[c.toLowerCase().charCodeAt(0)-97]}`)}
+function wName(c){if(WPIC[c])return c;if(KN[c])return KN[c][0];if(NN[c])return NN[c][0];return c==c.toUpperCase()?`대문자 ${c}`:`소문자 ${c}`}
+function wSub(c){if(WPIC[c])return [...c].join(' · ');if(KN[c])return `${KN[c][1]}의 ${c}`;if(NN[c])return `${c}은 ${NN[c][1]}`.replace(/([2459])은/,'$1는');const w=EW[c.toLowerCase().charCodeAt(0)-97];return `${c} · ${w}`}
+function wSpeak(){const c=wCh;if(WPIC[c]){speak(/[A-Z]/.test(c)?c.toLowerCase():c);return}if(KN[c])speak(`${KN[c][0]}! ${KN[c][1]}의 ${KN[c][0]}`);else if(NN[c])speak(`${NN[c][0]}, ${NN[c][1]}`);else speak(`${c.toUpperCase()} for ${EW[c.toLowerCase().charCodeAt(0)-97]}`)}
 function wMsg(t,k){const m=$('wMsg');m.className='msg '+(k||'info');m.textContent=t}
 function wStars(){return wset().en?2:1}
-function wProg(){$('wProg').textContent=`별까지 ${wCyc} / ${W_CYC}`}
+const wCycN=()=>wset().word?W_WCYC:W_CYC;
+function wProg(){$('wProg').textContent=`별까지 ${wCyc} / ${wCycN()}`}
 function wStrip(){const l=wset().l;$('wStrip').innerHTML=l.map((c,i)=>`<button type="button" data-i="${i}" class="${wEver.has(c)?'got':''}${c==wCh?' cur':''}" aria-label="${wName(c)}">${c}</button>`).join('')+LOCO;const cur=$('wStrip').querySelector('.cur');if(cur)cur.scrollIntoView({block:'nearest',inline:'center'})}
+/* 단어는 한 글자씩 차례로 써요. 위에 단어가 나오고 지금 쓰는 글자가 빨갛게 */
+function wUnit(n){wUi=n;wR=(GL[wU[n]]||syl(wU[n])).map(s=>resample(s));wSi=0;wP=0;wInk=null;
+ if(WPIC[wCh])$('wWord').innerHTML=wU.map((c,i)=>`<span class="wu${i<n?' ok':i==n?' now':''}">${c}</span>`).join('');else $('wWord').textContent=wSub(wCh)}
 function wStart(){wCyc=0;wProg();wsPaint();wShow(wPos[opt.wset]||0)}
 function wShow(i){clearTimeout(wTimer);const l=wset().l;i=((i%l.length)+l.length)%l.length;wPos[opt.wset]=i;store.set('wpos',wPos);wCh=l[i];
- wR=GL[wCh].map(s=>resample(s));wSi=0;wP=0;wInk=null;wFin=false;
- $('wBig').textContent=wCh;$('wName').textContent=wName(wCh);$('wWord').textContent=wSub(wCh);wStrip();
+ wU=WPIC[wCh]?[...wCh]:[wCh];wUnit(0);wFin=false;
+ $('wBig').textContent=WPIC[wCh]||wCh;$('wSkip').textContent=WPIC[wCh]?'다음 단어':'다음 글자';$('wName').textContent=wName(wCh);wStrip();
  wMsg(wR.length>1?`${wR.length}번에 나눠 써요. 초록 동그라미에서 시작해서 선을 따라가 봐!`:'초록 동그라미에서 시작해서 선을 따라가 봐!');
  wFit();clearTimeout(wDemoT);wDemoT=setTimeout(()=>{wSpeak();if(!wInk&&!wSi&&!wP)wDemoStart()},350)}
 function wFit(){const r=wpad.getBoundingClientRect();if(!r.width)return;const d=devicePixelRatio||1;wpad.width=r.width*d;wpad.height=r.height*d;wctx=wpad.getContext('2d');wctx.setTransform(d,0,0,d,0,0);
@@ -842,9 +863,9 @@ function wDemoStart(){wDemoStop();const tot=wR.reduce((a,s)=>a+s.length*2,0);con
 function wDemoStop(){if(wDemo){cancelAnimationFrame(wDemo.raf);wDemo=null;wDraw()}}
 const wbox=e=>{const r=wpad.getBoundingClientRect();return[(e.clientX-r.left-wox)/wk,(e.clientY-r.top-woy)/wk]};
 const wd=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-function wStrokeDone(){tone([[660,.1],[880,.14]]);wSi++;wP=0;if(wSi>=wR.length){wLetterDone();return true}wMsg(`좋아! 이제 ${wSi+1}번 선이야. 초록 동그라미에서 시작해!`,'good');return false}
-function wLetterDone(){wFin=true;wInk=null;wEver.add(wCh);store.set('wever',[...wEver]);wCyc++;yay();const p=PRAISE[Math.floor(Math.random()*PRAISE.length)];
- if(wCyc>=W_CYC){wCyc=0;const n=wStars();setTimeout(()=>{fanfare();setStars(stars+n);burst()},500);wMsg(`${p} 글자 ${W_CYC}개를 다 썼어! 별 ${n}개!`,'good');speak(`${p} 별 ${n}개!`)}
+function wStrokeDone(){tone([[660,.1],[880,.14]]);wSi++;wP=0;if(wSi>=wR.length){if(wUi<wU.length-1){wUnit(wUi+1);yay();wMsg(`잘했어! 다음 글자 "${wU[wUi]}"를 써 봐!`,'good');if(!/[A-Z]/.test(wU[wUi]))speak(wU[wUi]);return true}wLetterDone();return true}wMsg(`좋아! 이제 ${wSi+1}번 선이야. 초록 동그라미에서 시작해!`,'good');return false}
+function wLetterDone(){wFin=true;wInk=null;wEver.add(wCh);store.set('wever',[...wEver]);wCyc++;yay();const wN=wCycN();const p=PRAISE[Math.floor(Math.random()*PRAISE.length)];
+ if(wCyc>=wN){wCyc=0;const n=wStars();setTimeout(()=>{fanfare();setStars(stars+n);burst()},500);wMsg(WPIC[wCh]?`${p} 단어 ${wN}개를 다 썼어! 별 ${n}개!`:`${p} 글자 ${wN}개를 다 썼어! 별 ${n}개!`,'good');speak(`${p} 별 ${n}개!`)}
  else{wMsg(`${p} "${wCh}" 다 썼어!`,'good');setTimeout(wSpeak,250)}
  wProg();wStrip();wDraw();wTimer=setTimeout(()=>wShow(wPos[opt.wset]+1),2200)}
 function wMove(q){const s=wR[wSi];if(!s)return;wInk.push(q);
