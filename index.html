@@ -171,6 +171,23 @@ h1{min-width:max-content}.games{flex-wrap:wrap}.games button{white-space:nowrap}
 .wstrip button.cur{outline:3px solid var(--red);outline-offset:2px}
 .wstrip button::after{content:"";position:absolute;left:7px;right:7px;bottom:-7px;height:9px;background:radial-gradient(circle,#2a2f3f 4px,transparent 5px) 0 0/15px 9px repeat-x}
 @media(prefers-reduced-motion:reduce){.car.new,.bigmic.on,.burst{animation:none}.burst{display:none}}
+/* ===== 메뉴(처음 화면) 정리: 왼쪽 정렬 소제목 + 같은 크기 버튼 칸 ===== */
+#startOv>div{text-align:left;max-width:440px;padding:20px 18px 16px;max-height:calc(100dvh - 24px);overflow:auto}
+#startOv h2{font-size:30px;text-align:center;margin:2px 44px 12px}
+#startOv .who{background:light-dark(#eef5ff,#24376b);border-radius:18px;padding:10px 12px;justify-content:flex-start;align-items:center;margin:0}
+#startOv .who span{font-size:20px}
+#startOv .who .btn{box-shadow:none;background:var(--card);min-height:38px}
+#startOv p:not(.note){font-size:16px;color:var(--soft);margin:16px 2px 8px!important;text-align:left}
+#startOv .seg{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:0!important}
+#startOv .seg button{min-height:54px;font-size:19px;border-radius:16px;width:100%;padding:4px 6px;background:var(--card)}
+#startOv .seg button[aria-pressed=true]{background:var(--blu);color:#fff}
+#startOv #langSeg2{grid-template-columns:repeat(2,1fr)}
+#startOv .linkb{display:block;margin:6px auto 0}
+#startBtn{display:block;width:100%;margin-top:20px;font-size:28px!important;padding:12px!important}
+#startOv .who:last-of-type{background:none;justify-content:center;padding:0;margin-top:12px}
+#startOv #rankBtn{box-shadow:none;border:2px solid var(--line)}
+#startOv .note{text-align:center;font-size:13px}
+.xbtn{top:12px;right:12px;width:44px;height:44px;font-size:20px;color:var(--ink)}
 </style>
 </head>
 <body>
